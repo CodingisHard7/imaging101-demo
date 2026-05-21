@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imaging101 — Document Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #0a1628; --navy-mid: #122040; --navy-light: #1e3a5f; --steel: #2d5a8e;
+  --accent: #c8963e; --accent-light: #e8b96a; --accent-dim: rgba(200,150,62,0.12);
+  --white: #ffffff; --text-muted: #8a9ab5; --text-body: #d4dce8;
+  --green: #2ecc8a; --green-dim: rgba(46,204,138,0.12);
+  --red: #e85c5c; --red-dim: rgba(232,92,92,0.12);
+  --amber: #e8a53e; --amber-dim: rgba(232,165,62,0.12);
+  --border: rgba(255,255,255,0.07); --border-hover: rgba(200,150,62,0.25);
+  --sidebar-w: 230px;
+}
+html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--text-body); overflow: hidden; }
+.screen { display: none; width: 100%; height: 100vh; }
+.screen.active { display: flex; }
+
+/* LOGIN */
+#login { align-items: center; justify-content: center; background: var(--navy); position: relative; overflow: hidden; }
+.login-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(200,150,62,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(200,150,62,0.04) 1px, transparent 1px); background-size: 60px 60px; }
+.login-glow { position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(45,90,142,0.3) 0%, transparent 70%); top: -20%; right: -10%; pointer-events: none; }
+.login-glow2 { position: absolute; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(200,150,62,0.1) 0%, transparent 70%); bottom: -10%; left: -5%; pointer-events: none; }
+.login-card { position: relative; z-index: 2; background: var(--navy-mid); border: 1px solid var(--border); border-radius: 12px; padding: 3rem 3.5rem; width: 420px; box-shadow: 0 40px 80px rgba(0,0,0,0.4); }
+.login-logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--white); text-align: center; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
+.login-logo span { color: var(--accent); }
+.login-tagline { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2.5rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.form-group { margin-bottom: 1.25rem; }
+.form-label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 500; }
+.form-input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem 1rem; color: var(--white); font-family: inherit; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+.form-input:focus { border-color: rgba(200,150,62,0.4); }
+.form-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+.btn-login { width: 100%; background: var(--accent); color: var(--navy); border: none; border-radius: 6px; padding: 0.9rem; font-family: inherit; font-weight: 500; font-size: 1rem; cursor: pointer; transition: background 0.2s, transform 0.15s; margin-top: 0.75rem; }
+.btn-login:hover { background: var(--accent-light); transform: translateY(-1px); }
+.login-footer { text-align: center; margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-muted); }
+.login-footer a { color: var(--accent); text-decoration: none; }
+
+/* APP SHELL */
+#app { flex-direction: row; }
+
+/* SIDEBAR */
+.sidebar { width: var(--sidebar-w); min-width: var(--sidebar-w); height: 100vh; background: var(--navy-mid); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+.sidebar-logo { padding: 1.5rem 1.5rem 1rem; border-bottom: 1px solid var(--border); }
+.sidebar-logo-text { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--white); letter-spacing: -0.02em; }
+.sidebar-logo-text span { color: var(--accent); }
+.sidebar-logo-sub { font-size: 0.68rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+.sidebar-nav { flex: 1; padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.nav-section-label { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; padding: 0.75rem 0.75rem 0.35rem; margin-top: 0.5rem; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.75rem; border-radius: 6px; cursor: pointer; transition: all 0.15s; color: var(--text-muted); font-size: 0.875rem; font-weight: 400; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text-body); }
+.nav-item.active { background: var(--accent-dim); color: var(--accent-light); }
+.nav-icon { font-size: 1rem; width: 18px; text-align: center; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--accent); color: var(--navy); font-size: 0.65rem; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
+.nav-badge.red { background: var(--red); color: var(--white); }
+.sidebar-user { padding: 1rem 1.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--steel)); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; color: var(--white); flex-shrink: 0; }
+.user-name { font-size: 0.8rem; font-weight: 500; color: var(--text-body); }
+.user-role { font-size: 0.7rem; color: var(--text-muted); }
+
+/* MAIN */
+.main { flex: 1; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+.topbar { height: 56px; min-height: 56px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 1.75rem; gap: 1rem; }
+.topbar-title { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); }
+.topbar-title strong { color: var(--white); font-weight: 500; }
+.topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+.topbar-icon-btn { width: 32px; height: 32px; border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); font-size: 0.85rem; transition: all 0.15s; }
+.topbar-icon-btn:hover { border-color: var(--border-hover); color: var(--accent); }
+.content { flex: 1; overflow-y: auto; }
+.panel { display: none; height: 100%; }
+.panel.active { display: flex; flex-direction: column; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+/* HOME */
+.home-hero { padding: 3.5rem 2.5rem 2rem; background: linear-gradient(180deg, rgba(30,58,95,0.25) 0%, transparent 100%); border-bottom: 1px solid var(--border); }
+.home-greeting { font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; color: var(--white); margin-bottom: 0.35rem; }
+.home-greeting span { color: var(--accent); }
+.home-sub { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 2rem; }
+.ai-search-wrap { position: relative; max-width: 700px; }
+.ai-search-input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(200,150,62,0.25); border-radius: 10px; padding: 1rem 3.5rem 1rem 3rem; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.975rem; outline: none; transition: all 0.2s; }
+.ai-search-input:focus { border-color: rgba(200,150,62,0.5); background: rgba(255,255,255,0.07); box-shadow: 0 0 0 3px rgba(200,150,62,0.08); }
+.ai-search-input::placeholder { color: var(--text-muted); }
+.ai-search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 0.9rem; pointer-events: none; }
+.ai-search-btn { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: var(--accent); color: var(--navy); border: none; border-radius: 6px; padding: 0.45rem 0.9rem; font-family: inherit; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+.ai-search-btn:hover { background: var(--accent-light); }
+.search-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.65rem; }
+.search-hint em { color: var(--accent-light); font-style: normal; cursor: pointer; }
+.home-body { padding: 2rem 2.5rem; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+.stat-card { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.5rem; transition: border-color 0.2s; }
+.stat-card:hover { border-color: var(--border-hover); }
+.stat-label { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.6rem; }
+.stat-value { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--white); line-height: 1; }
+.stat-delta { font-size: 0.75rem; color: var(--green); margin-top: 0.3rem; }
+.stat-delta.down { color: var(--red); }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.section-head h3 { font-size: 0.875rem; font-weight: 500; color: var(--white); }
+.section-head a { font-size: 0.78rem; color: var(--accent); cursor: pointer; text-decoration: none; }
+.docs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+/* DOC CARDS */
+.doc-card { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+.doc-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); opacity: 0; transition: opacity 0.2s; }
+.doc-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.doc-card:hover::before { opacity: 1; }
+.doc-card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 0.85rem; }
+.doc-type-icon { width: 36px; height: 36px; border-radius: 7px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+.doc-type-icon.pdf { background: rgba(232,92,92,0.15); color: #e85c5c; }
+.doc-type-icon.doc { background: rgba(45,90,142,0.25); color: #7eb3f5; }
+.doc-type-icon.xls { background: rgba(46,204,138,0.15); color: var(--green); }
+.doc-type-icon.img { background: rgba(200,150,62,0.15); color: var(--accent); }
+.doc-name { font-size: 0.85rem; font-weight: 500; color: var(--white); line-height: 1.4; }
+.doc-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.doc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 0.75rem; }
+.chip { font-size: 0.68rem; padding: 2px 8px; border-radius: 100px; border: 1px solid rgba(200,150,62,0.25); color: var(--accent-light); background: var(--accent-dim); }
+.chip.blue { border-color: rgba(126,179,245,0.3); color: #7eb3f5; background: rgba(45,90,142,0.2); }
+.chip.green { border-color: rgba(46,204,138,0.3); color: var(--green); background: var(--green-dim); }
+.chip.red { border-color: rgba(232,92,92,0.3); color: var(--red); background: var(--red-dim); }
+.doc-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.doc-date { font-size: 0.7rem; color: var(--text-muted); }
+.doc-status { font-size: 0.68rem; padding: 2px 7px; border-radius: 100px; font-weight: 500; }
+.doc-status.filed { background: var(--green-dim); color: var(--green); }
+.doc-status.pending { background: var(--amber-dim); color: var(--amber); }
+.doc-status.review { background: var(--red-dim); color: var(--red); }
+
+/* RESULTS */
+.results-bar { padding: 1.5rem 2.5rem 1.25rem; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, rgba(30,58,95,0.2) 0%, transparent 100%); }
+.results-search-wrap { position: relative; max-width: 700px; }
+.results-input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(200,150,62,0.25); border-radius: 8px; padding: 0.8rem 3rem 0.8rem 2.75rem; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; }
+.results-icon { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--accent); pointer-events: none; }
+.ai-response-box { margin: 1.5rem 2.5rem; padding: 1.25rem 1.5rem; background: rgba(200,150,62,0.06); border: 1px solid rgba(200,150,62,0.2); border-radius: 8px; display: flex; gap: 1rem; align-items: flex-start; }
+.ai-avatar { width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; background: linear-gradient(135deg, var(--accent), var(--steel)); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: var(--white); }
+.ai-text { font-size: 0.875rem; color: var(--text-body); line-height: 1.65; }
+.ai-text strong { color: var(--white); }
+.results-list { padding: 0 2.5rem 2.5rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.result-item { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.5rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 1.25rem; }
+.result-item:hover { border-color: var(--border-hover); transform: translateX(3px); }
+.result-relevance { width: 44px; text-align: center; flex-shrink: 0; }
+.relevance-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.relevance-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+.relevance-pct { font-size: 0.72rem; color: var(--accent); font-weight: 500; }
+.result-main { flex: 1; }
+.result-title { font-size: 0.9rem; font-weight: 500; color: var(--white); margin-bottom: 0.3rem; }
+.result-excerpt { font-size: 0.78rem; color: var(--text-muted); line-height: 1.55; }
+.result-excerpt em { color: var(--accent-light); font-style: normal; font-weight: 500; }
+.result-meta { display: flex; gap: 0.75rem; margin-top: 0.6rem; flex-wrap: wrap; }
+.result-tag { font-size: 0.7rem; color: var(--text-muted); }
+.result-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.btn-sm { padding: 0.35rem 0.85rem; border-radius: 5px; font-size: 0.75rem; font-family: inherit; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-body); }
+.btn-outline:hover { border-color: var(--border-hover); color: var(--accent); }
+.btn-gold { background: var(--accent); color: var(--navy); }
+.btn-gold:hover { background: var(--accent-light); }
+
+/* AI LOADING */
+.ai-loading { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); margin: 1rem 2.5rem; }
+.ai-dots span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: dot-pulse 1.2s infinite ease-in-out; }
+.ai-dots span:nth-child(2) { animation-delay: 0.2s; }
+.ai-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot-pulse { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+/* VIEWER */
+.viewer-layout { display: flex; height: 100%; }
+.viewer-doc { flex: 1; padding: 2rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+.viewer-toolbar { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; background: var(--navy-mid); border: 1px solid var(--border); border-radius: 8px; }
+.viewer-toolbar-sep { width: 1px; height: 20px; background: var(--border); }
+.viewer-btn { padding: 0.3rem 0.65rem; border-radius: 4px; font-size: 0.75rem; font-family: inherit; cursor: pointer; transition: all 0.15s; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-muted); }
+.viewer-btn:hover { border-color: var(--border-hover); color: var(--accent); }
+.viewer-page-num { font-size: 0.78rem; color: var(--text-muted); margin-left: auto; }
+.doc-page { background: #1a2d4a; border: 1px solid var(--border); border-radius: 6px; padding: 2.5rem; min-height: 500px; }
+.doc-page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(200,150,62,0.3); }
+.doc-page-logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--accent); font-weight: 700; }
+.doc-page-info { text-align: right; font-size: 0.75rem; color: var(--text-muted); line-height: 1.8; }
+.doc-page h4 { font-size: 1rem; color: var(--white); margin-bottom: 1rem; font-weight: 600; }
+.doc-line { height: 10px; background: rgba(255,255,255,0.06); border-radius: 3px; margin-bottom: 8px; }
+.doc-line.short { width: 60%; } .doc-line.med { width: 80%; } .doc-line.long { width: 95%; }
+.doc-table-mock { margin: 1.5rem 0; border: 1px solid rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+.doc-table-row { display: flex; padding: 0.5rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.75rem; }
+.doc-table-row:last-child { border-bottom: none; }
+.doc-table-row.header { background: rgba(200,150,62,0.08); color: var(--accent-light); font-weight: 500; }
+.doc-table-row .cell { flex: 1; color: var(--text-muted); }
+.doc-table-row .cell:first-child { color: var(--text-body); }
+.viewer-sidebar { width: 300px; min-width: 300px; border-left: 1px solid var(--border); background: var(--navy-mid); overflow-y: auto; display: flex; flex-direction: column; }
+.vsb-section { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
+.vsb-title { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; font-weight: 500; }
+.meta-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 0.9rem; }
+.meta-key { font-size: 0.7rem; color: var(--text-muted); }
+.meta-val { font-size: 0.82rem; color: var(--white); }
+.workflow-btns { display: flex; flex-direction: column; gap: 0.6rem; }
+.wf-btn { width: 100%; padding: 0.6rem 1rem; border-radius: 6px; font-family: inherit; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-align: left; display: flex; align-items: center; gap: 8px; }
+.wf-btn.primary { background: var(--accent); color: var(--navy); border: none; }
+.wf-btn.primary:hover { background: var(--accent-light); }
+.wf-btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text-body); }
+.wf-btn.ghost:hover { border-color: var(--border-hover); color: var(--accent); }
+.wf-btn.danger { background: var(--red-dim); border: 1px solid rgba(232,92,92,0.25); color: var(--red); }
+.history-entry { display: flex; gap: 10px; margin-bottom: 0.85rem; }
+.history-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 4px; flex-shrink: 0; }
+.history-text { font-size: 0.78rem; color: var(--text-body); line-height: 1.5; }
+.history-date { font-size: 0.68rem; color: var(--text-muted); }
+.immutable-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--green-dim); border: 1px solid rgba(46,204,138,0.25); border-radius: 4px; padding: 0.35rem 0.65rem; font-size: 0.72rem; color: var(--green); margin-top: 0.5rem; }
+
+/* INBOX */
+.inbox-header { padding: 2rem 2.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+.inbox-header h2, .upload-header h2, .admin-header h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--white); margin-bottom: 0.25rem; }
+.inbox-header p, .upload-header p, .admin-header p { font-size: 0.85rem; color: var(--text-muted); }
+.inbox-filters { display: flex; gap: 0.5rem; margin-top: 1.25rem; flex-wrap: wrap; }
+.filter-tab { padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.78rem; font-family: inherit; cursor: pointer; transition: all 0.15s; border: 1px solid var(--border); color: var(--text-muted); background: transparent; }
+.filter-tab.active { background: var(--accent-dim); border-color: rgba(200,150,62,0.3); color: var(--accent-light); }
+.filter-tab:hover:not(.active) { border-color: rgba(255,255,255,0.15); color: var(--text-body); }
+.inbox-list { padding: 1.5rem 2.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.inbox-item { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: all 0.2s; }
+.inbox-item:hover { border-color: var(--border-hover); }
+.inbox-item.unread { border-left: 3px solid var(--accent); }
+.priority-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.priority-dot.high { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.priority-dot.medium { background: var(--amber); }
+.priority-dot.low { background: var(--green); }
+.inbox-main { flex: 1; }
+.inbox-doc-name { font-size: 0.875rem; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+.inbox-doc-from { font-size: 0.75rem; color: var(--text-muted); }
+.inbox-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.priority-badge { font-size: 0.68rem; padding: 2px 8px; border-radius: 100px; font-weight: 500; }
+.priority-badge.high { background: var(--red-dim); color: var(--red); }
+.priority-badge.medium { background: var(--amber-dim); color: var(--amber); }
+.priority-badge.low { background: var(--green-dim); color: var(--green); }
+.inbox-date { font-size: 0.7rem; color: var(--text-muted); }
+.inbox-actions { display: flex; gap: 0.4rem; }
+
+/* UPLOAD */
+.upload-header { padding: 2rem 2.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+.upload-body { padding: 2rem 2.5rem; overflow-y: auto; flex: 1; }
+.dropzone { border: 2px dashed rgba(200,150,62,0.3); border-radius: 10px; padding: 3rem; text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(200,150,62,0.03); margin-bottom: 2rem; }
+.dropzone:hover { border-color: rgba(200,150,62,0.6); background: rgba(200,150,62,0.06); }
+.dropzone-icon { font-size: 2.5rem; margin-bottom: 1rem; color: var(--accent); display: block; }
+.dropzone-title { font-size: 1rem; color: var(--white); margin-bottom: 0.4rem; font-weight: 500; }
+.dropzone-sub { font-size: 0.8rem; color: var(--text-muted); }
+.dropzone-types { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.75rem; }
+.capture-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-bottom: 2.5rem; }
+.capture-card { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 10px; padding: 1.75rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+.capture-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.capture-card.featured { border-color: rgba(200,150,62,0.3); background: rgba(200,150,62,0.04); }
+.capture-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+.capture-title { font-size: 0.9rem; font-weight: 500; color: var(--white); margin-bottom: 0.4rem; }
+.capture-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.55; }
+.recent-imports h3 { font-size: 0.875rem; font-weight: 500; color: var(--white); margin-bottom: 1rem; }
+.import-item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+.import-item:last-child { border-bottom: none; }
+.import-info { flex: 1; }
+.import-name { font-size: 0.82rem; color: var(--white); }
+.import-meta { font-size: 0.7rem; color: var(--text-muted); }
+.import-status { font-size: 0.72rem; padding: 2px 8px; border-radius: 100px; }
+.import-status.done { background: var(--green-dim); color: var(--green); }
+.import-status.processing { background: var(--amber-dim); color: var(--amber); }
+
+/* ADMIN */
+.admin-header { padding: 2rem 2.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+.admin-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 2.5rem; }
+.admin-tab { padding: 0.75rem 1.25rem; font-size: 0.82rem; font-family: inherit; cursor: pointer; border: none; background: transparent; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+.admin-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.admin-tab:hover:not(.active) { color: var(--text-body); }
+.admin-body { padding: 2rem 2.5rem; overflow-y: auto; flex: 1; }
+.users-table { width: 100%; border-collapse: collapse; }
+.users-table th { padding: 0.75rem 1rem; text-align: left; font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid var(--border); font-weight: 500; }
+.users-table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.82rem; color: var(--text-body); vertical-align: middle; }
+.users-table tr:last-child td { border-bottom: none; }
+.users-table tr:hover td { background: rgba(255,255,255,0.02); }
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.user-cell-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--steel)); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 600; color: var(--white); flex-shrink: 0; }
+.user-cell-name { font-size: 0.82rem; color: var(--white); }
+.user-cell-email { font-size: 0.72rem; color: var(--text-muted); }
+.role-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 100px; }
+.role-badge.admin { background: rgba(200,150,62,0.15); color: var(--accent-light); border: 1px solid rgba(200,150,62,0.3); }
+.role-badge.user { background: rgba(126,179,245,0.1); color: #7eb3f5; border: 1px solid rgba(126,179,245,0.2); }
+.role-badge.viewer { background: rgba(138,154,181,0.1); color: var(--text-muted); border: 1px solid rgba(138,154,181,0.2); }
+.status-dot-row { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; }
+.status-dot.active { background: var(--green); }
+.status-dot.inactive { background: var(--text-muted); }
+.audit-entry { display: flex; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.audit-time { font-size: 0.72rem; color: var(--text-muted); min-width: 80px; flex-shrink: 0; }
+.audit-badge { font-size: 0.68rem; padding: 2px 7px; border-radius: 4px; min-width: 54px; text-align: center; font-weight: 500; flex-shrink: 0; }
+.audit-badge.view { background: rgba(126,179,245,0.1); color: #7eb3f5; }
+.audit-badge.edit { background: var(--amber-dim); color: var(--amber); }
+.audit-badge.login { background: var(--green-dim); color: var(--green); }
+.audit-badge.export { background: rgba(200,150,62,0.1); color: var(--accent); }
+.audit-text { font-size: 0.8rem; color: var(--text-body); line-height: 1.5; }
+.audit-user { color: var(--white); font-weight: 500; }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.settings-card { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; }
+.settings-card h4 { font-size: 0.82rem; color: var(--white); font-weight: 500; margin-bottom: 0.25rem; }
+.settings-card p { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 0.8rem; color: var(--text-body); }
+.toggle { width: 36px; height: 20px; border-radius: 100px; cursor: pointer; position: relative; transition: background 0.2s; }
+.toggle.on { background: var(--accent); }
+.toggle.off { background: rgba(255,255,255,0.1); }
+.toggle::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: white; top: 3px; transition: left 0.2s; }
+.toggle.on::after { left: 19px; }
+.toggle.off::after { left: 3px; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="screen active">
+  <div class="login-grid"></div>
+  <div class="login-glow"></div>
+  <div class="login-glow2"></div>
+  <div class="login-card">
+    <div class="login-logo">Imaging<span>101</span></div>
+    <div class="login-tagline">Document Intelligence Platform</div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" placeholder="you@yourcompany.com" value="admin@company.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" value="password" placeholder="••••••••">
+    </div>
+    <button class="btn-login" onclick="goToApp()">Sign In</button>
+    <div class="login-footer"><a href="#">Forgot password?</a> &nbsp;·&nbsp; Contact your administrator</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="screen">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">Imaging<span>101</span></div>
+      <div class="sidebar-logo-sub">Document Intelligence</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Workspace</div>
+      <button class="nav-item active" id="nav-home" onclick="showPanel('home')"><span class="nav-icon">✦</span> Search &amp; Ask</button>
+      <button class="nav-item" id="nav-inbox" onclick="showPanel('inbox')"><span class="nav-icon">📥</span> Work Queue <span class="nav-badge red">5</span></button>
+      <button class="nav-item" id="nav-upload" onclick="showPanel('upload')"><span class="nav-icon">⬆</span> Capture</button>
+      <div class="nav-section-label">Browse</div>
+      <button class="nav-item"><span class="nav-icon">📁</span> All Documents</button>
+      <button class="nav-item"><span class="nav-icon">⭐</span> Starred</button>
+      <button class="nav-item"><span class="nav-icon">🕐</span> Recent</button>
+      <div class="nav-section-label">System</div>
+      <button class="nav-item" id="nav-admin" onclick="showPanel('admin')"><span class="nav-icon">⚙</span> Admin Panel</button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">IB</div>
+      <div>
+        <div class="user-name">Ilan Borowski</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-label"><strong>Search &amp; Ask</strong> — AI-powered document retrieval</div>
+      <div class="topbar-right">
+        <div class="topbar-icon-btn">🔔</div>
+        <div class="topbar-icon-btn">?</div>
+        <div class="topbar-icon-btn" onclick="goToLogin()">↩</div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- HOME PANEL -->
+      <div class="panel active" id="panel-home">
+        <div class="home-hero">
+          <div class="home-greeting">Good morning, <span>Ilan</span></div>
+          <div class="home-sub">You have 5 items in your work queue and 2 pending approvals.</div>
+          <div class="ai-search-wrap">
+            <span class="ai-search-icon">✦</span>
+            <input type="text" class="ai-search-input" id="main-search" placeholder="Ask anything — 'Find the Blue Cross contract from Q1' or 'Show me pending invoices over $10k'…" onkeydown="if(event.key==='Enter')doSearch()">
+            <button class="ai-search-btn" onclick="doSearch()">Ask AI</button>
+          </div>
+          <div class="search-hint">Try: <em onclick="setSearch('Show me all patient intake forms from Huntington Medical')">patient intake forms</em> &nbsp;·&nbsp; <em onclick="setSearch('Contracts pending signature this month')">pending contracts</em> &nbsp;·&nbsp; <em onclick="setSearch('Documents flagged for compliance review')">compliance flags</em></div>
+        </div>
+        <div class="home-body">
+          <div class="stats-row">
+            <div class="stat-card"><div class="stat-label">Total Documents</div><div class="stat-value">284,103</div><div class="stat-delta">↑ 1,240 this week</div></div>
+            <div class="stat-card"><div class="stat-label">In Queue</div><div class="stat-value">5</div><div class="stat-delta down">↑ 2 since yesterday</div></div>
+            <div class="stat-card"><div class="stat-label">Processed Today</div><div class="stat-value">47</div><div class="stat-delta">↑ 12% vs avg</div></div>
+            <div class="stat-card"><div class="stat-label">Storage Used</div><div class="stat-value">1.2TB</div><div class="stat-delta">of 5TB provisioned</div></div>
+          </div>
+          <div class="section-head"><h3>Recent Documents</h3><a>View all →</a></div>
+          <div class="docs-grid">
+            <div class="doc-card" onclick="showPanel('viewer')">
+              <div class="doc-card-head"><div class="doc-type-icon pdf">📄</div><div><div class="doc-name">Blue Cross Contract Amendment — Q1 2026</div><div class="doc-meta">Uploaded by M. Torres · 2 hours ago</div></div></div>
+              <div class="doc-chips"><span class="chip">Finance</span><span class="chip blue">Blue Cross/BS</span><span class="chip green">Signed</span></div>
+              <div class="doc-footer"><span class="doc-date">May 21, 2026</span><span class="doc-status filed">Filed</span></div>
+            </div>
+            <div class="doc-card" onclick="showPanel('viewer')">
+              <div class="doc-card-head"><div class="doc-type-icon doc">📝</div><div><div class="doc-name">Patient Intake Form — H. Martinez</div><div class="doc-meta">Scanned via scanner · 4 hours ago</div></div></div>
+              <div class="doc-chips"><span class="chip">Healthcare</span><span class="chip blue">Huntington Medical</span></div>
+              <div class="doc-footer"><span class="doc-date">May 21, 2026</span><span class="doc-status pending">Pending Review</span></div>
+            </div>
+            <div class="doc-card" onclick="showPanel('viewer')">
+              <div class="doc-card-head"><div class="doc-type-icon xls">📊</div><div><div class="doc-name">Vendor Invoice — Arnet Pharmaceutical #4421</div><div class="doc-meta">AutoImport from AP folder · Yesterday</div></div></div>
+              <div class="doc-chips"><span class="chip">Pharma</span><span class="chip">AP</span><span class="chip red">Overdue</span></div>
+              <div class="doc-footer"><span class="doc-date">May 20, 2026</span><span class="doc-status review">Needs Action</span></div>
+            </div>
+            <div class="doc-card" onclick="showPanel('viewer')">
+              <div class="doc-card-head"><div class="doc-type-icon pdf">📄</div><div><div class="doc-name">Municipal Permit — Greensburg KS</div><div class="doc-meta">Email capture · Yesterday</div></div></div>
+              <div class="doc-chips"><span class="chip">Government</span><span class="chip blue">Greensburg</span></div>
+              <div class="doc-footer"><span class="doc-date">May 20, 2026</span><span class="doc-status filed">Filed</span></div>
+            </div>
+            <div class="doc-card" onclick="showPanel('viewer')">
+              <div class="doc-card-head"><div class="doc-type-icon img">📑</div><div><div class="doc-name">Signed Loan Agreement — Banco Santander</div><div class="doc-meta">Scanned · 2 days ago</div></div></div>
+              <div class="doc-chips"><span class="chip">Banking</span><span class="chip blue">Santander</span><span class="chip green">Approved</span></div>
+              <div class="doc-footer"><span class="doc-date">May 19, 2026</span><span class="doc-status filed">Filed</span></div>
+            </div>
+            <div class="doc-card" onclick="showPanel('viewer')">
+              <div class="doc-card-head"><div class="doc-type-icon doc">📝</div><div><div class="doc-name">NDA — Acme Legal Partners LLC</div><div class="doc-meta">Drag &amp; drop upload · 3 days ago</div></div></div>
+              <div class="doc-chips"><span class="chip">Legal</span><span class="chip red">Awaiting Signature</span></div>
+              <div class="doc-footer"><span class="doc-date">May 18, 2026</span><span class="doc-status pending">Pending</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS PANEL -->
+      <div class="panel" id="panel-results">
+        <div class="results-bar">
+          <div class="results-search-wrap">
+            <span class="results-icon">✦</span>
+            <input type="text" class="results-input" id="results-input" value="" onkeydown="if(event.key==='Enter')doSearch()">
+          </div>
+        </div>
+        <div class="ai-loading" id="ai-loading" style="display:none"><div class="ai-dots"><span></span><span></span><span></span></div> Analyzing your documents…</div>
+        <div id="ai-results-content">
+          <div class="ai-response-box"><div class="ai-avatar">AI</div><div class="ai-text" id="ai-response-text"></div></div>
+          <div class="results-list" id="results-list"></div>
+        </div>
+      </div>
+
+      <!-- VIEWER PANEL -->
+      <div class="panel" id="panel-viewer">
+        <div class="viewer-layout">
+          <div class="viewer-doc">
+            <div class="viewer-toolbar">
+              <button class="viewer-btn" onclick="showPanel('results')">← Back</button>
+              <div class="viewer-toolbar-sep"></div>
+              <button class="viewer-btn">⬇ Download</button>
+              <button class="viewer-btn">🖨 Print</button>
+              <button class="viewer-btn">✉ Email</button>
+              <button class="viewer-btn">🔗 Link</button>
+              <div class="viewer-toolbar-sep"></div>
+              <button class="viewer-btn">− Zoom</button>
+              <span style="font-size:0.75rem;color:var(--text-muted);padding:0 4px;">100%</span>
+              <button class="viewer-btn">+ Zoom</button>
+              <span class="viewer-page-num">Page 1 of 3</span>
+            </div>
+            <div class="doc-page">
+              <div class="doc-page-header">
+                <div><div class="doc-page-logo">Blue Cross / Blue Shield</div><div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Contract Amendment</div></div>
+                <div class="doc-page-info">Document ID: BC-2026-0441<br>Date: March 15, 2026<br>Status: Executed</div>
+              </div>
+              <h4>Amendment to Master Services Agreement</h4>
+              <div class="doc-line long"></div><div class="doc-line med"></div><div class="doc-line long"></div><div class="doc-line short"></div><div class="doc-line long"></div><div class="doc-line med"></div>
+              <div class="doc-table-mock">
+                <div class="doc-table-row header"><span class="cell">Service</span><span class="cell">Prior Rate</span><span class="cell">Amended Rate</span><span class="cell">Effective</span></div>
+                <div class="doc-table-row"><span class="cell">Claims Processing</span><span class="cell">$4.20/unit</span><span class="cell">$4.85/unit</span><span class="cell">Apr 1, 2026</span></div>
+                <div class="doc-table-row"><span class="cell">Records Archival</span><span class="cell">$120/mo</span><span class="cell">$145/mo</span><span class="cell">Apr 1, 2026</span></div>
+                <div class="doc-table-row"><span class="cell">Audit Support</span><span class="cell">Included</span><span class="cell">Included</span><span class="cell">—</span></div>
+              </div>
+              <div class="doc-line long"></div><div class="doc-line med"></div><div class="doc-line short"></div><div class="doc-line long"></div>
+              <div style="margin-top:2rem;display:flex;gap:3rem;">
+                <div><div style="border-top:1px solid rgba(255,255,255,0.2);width:140px;padding-top:6px;"><div style="font-size:0.72rem;color:var(--text-muted);">Authorized Signature</div><div style="font-size:0.78rem;color:var(--white);margin-top:2px;">R. Thompson, CFO</div></div></div>
+                <div><div style="border-top:1px solid rgba(255,255,255,0.2);width:140px;padding-top:6px;"><div style="font-size:0.72rem;color:var(--text-muted);">Client Signature</div><div style="font-size:0.78rem;color:var(--white);margin-top:2px;">M. Davies, VP</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="viewer-sidebar">
+            <div class="vsb-section">
+              <div class="vsb-title">Document Metadata</div>
+              <div class="meta-row"><span class="meta-key">Document Type</span><span class="meta-val">Contract Amendment</span></div>
+              <div class="meta-row"><span class="meta-key">Client</span><span class="meta-val">Blue Cross / Blue Shield</span></div>
+              <div class="meta-row"><span class="meta-key">Department</span><span class="meta-val">Finance</span></div>
+              <div class="meta-row"><span class="meta-key">Date Filed</span><span class="meta-val">May 21, 2026</span></div>
+              <div class="meta-row"><span class="meta-key">Document Date</span><span class="meta-val">March 15, 2026</span></div>
+              <div class="meta-row"><span class="meta-key">Indexed By</span><span class="meta-val">M. Torres (AutoImport)</span></div>
+              <div class="meta-row"><span class="meta-key">File Format</span><span class="meta-val">PDF · 3 pages · 412 KB</span></div>
+              <div class="immutable-badge">🔒 Immutable Record — Cannot be modified</div>
+            </div>
+            <div class="vsb-section">
+              <div class="vsb-title">Workflow Actions</div>
+              <div class="workflow-btns">
+                <button class="wf-btn primary">✓ &nbsp;Approve Document</button>
+                <button class="wf-btn ghost">↗ &nbsp;Route to Queue</button>
+                <button class="wf-btn ghost">✉ &nbsp;Send for Signature</button>
+                <button class="wf-btn ghost">📤 &nbsp;Export / Download</button>
+                <button class="wf-btn ghost">📎 &nbsp;Attach Related Doc</button>
+                <button class="wf-btn danger">⚑ &nbsp;Flag for Review</button>
+              </div>
+            </div>
+            <div class="vsb-section">
+              <div class="vsb-title">Activity History</div>
+              <div class="history-entry"><div class="history-dot"></div><div><div class="history-text">Filed by M. Torres via AutoImport</div><div class="history-date">May 21 · 9:14 AM</div></div></div>
+              <div class="history-entry"><div class="history-dot" style="background:var(--text-muted)"></div><div><div class="history-text">Viewed by Ilan Borowski</div><div class="history-date">May 21 · 9:32 AM</div></div></div>
+              <div class="history-entry"><div class="history-dot" style="background:var(--green)"></div><div><div class="history-text">OCR completed — 3 pages, 1,204 words indexed</div><div class="history-date">May 21 · 9:14 AM</div></div></div>
+              <div class="history-entry"><div class="history-dot" style="background:var(--text-muted)"></div><div><div class="history-text">Metadata validated against client database</div><div class="history-date">May 21 · 9:14 AM</div></div></div>
+            </div>
+            <div class="vsb-section">
+              <div class="vsb-title">Security</div>
+              <div class="meta-row"><span class="meta-key">Access Level</span><span class="meta-val">Finance — Read / Route</span></div>
+              <div class="meta-row"><span class="meta-key">Visible to</span><span class="meta-val">Finance Dept, Admins</span></div>
+              <div class="meta-row"><span class="meta-key">Retention Policy</span><span class="meta-val">7 years (Financial)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INBOX PANEL -->
+      <div class="panel" id="panel-inbox">
+        <div class="inbox-header">
+          <h2>Work Queue</h2>
+          <p>Documents requiring your attention, sorted by priority</p>
+          <div class="inbox-filters">
+            <button class="filter-tab active">All (5)</button>
+            <button class="filter-tab">High Priority (2)</button>
+            <button class="filter-tab">Pending Review (3)</button>
+            <button class="filter-tab">Awaiting Signature (1)</button>
+          </div>
+        </div>
+        <div class="inbox-list">
+          <div class="inbox-item unread" onclick="showPanel('viewer')">
+            <div class="priority-dot high"></div>
+            <div class="doc-type-icon pdf" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📄</div>
+            <div class="inbox-main"><div class="inbox-doc-name">Vendor Invoice — Arnet Pharmaceutical #4421</div><div class="inbox-doc-from">Routed by AP System · AutoImport · Overdue since May 18</div></div>
+            <div class="inbox-right"><span class="priority-badge high">High</span><span class="inbox-date">May 18, 2026</span><div class="inbox-actions"><button class="btn-sm btn-gold" onclick="event.stopPropagation()">Approve</button><button class="btn-sm btn-outline" onclick="event.stopPropagation()">Route</button></div></div>
+          </div>
+          <div class="inbox-item unread" onclick="showPanel('viewer')">
+            <div class="priority-dot high"></div>
+            <div class="doc-type-icon pdf" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📄</div>
+            <div class="inbox-main"><div class="inbox-doc-name">NDA — Acme Legal Partners LLC</div><div class="inbox-doc-from">Routed by J. Reeves · Legal Dept · Awaiting your signature</div></div>
+            <div class="inbox-right"><span class="priority-badge high">High</span><span class="inbox-date">May 18, 2026</span><div class="inbox-actions"><button class="btn-sm btn-gold" onclick="event.stopPropagation()">Sign</button><button class="btn-sm btn-outline" onclick="event.stopPropagation()">View</button></div></div>
+          </div>
+          <div class="inbox-item" onclick="showPanel('viewer')">
+            <div class="priority-dot medium"></div>
+            <div class="doc-type-icon doc" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📝</div>
+            <div class="inbox-main"><div class="inbox-doc-name">Patient Intake Form — H. Martinez</div><div class="inbox-doc-from">Scanned by front desk · Huntington Medical · Needs indexing review</div></div>
+            <div class="inbox-right"><span class="priority-badge medium">Medium</span><span class="inbox-date">May 21, 2026</span><div class="inbox-actions"><button class="btn-sm btn-outline" onclick="event.stopPropagation()">Review</button></div></div>
+          </div>
+          <div class="inbox-item" onclick="showPanel('viewer')">
+            <div class="priority-dot medium"></div>
+            <div class="doc-type-icon xls" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📊</div>
+            <div class="inbox-main"><div class="inbox-doc-name">Q1 Financial Summary — Internal</div><div class="inbox-doc-from">Uploaded by CFO Office · Needs department review</div></div>
+            <div class="inbox-right"><span class="priority-badge medium">Medium</span><span class="inbox-date">May 20, 2026</span><div class="inbox-actions"><button class="btn-sm btn-outline" onclick="event.stopPropagation()">Review</button></div></div>
+          </div>
+          <div class="inbox-item" onclick="showPanel('viewer')">
+            <div class="priority-dot low"></div>
+            <div class="doc-type-icon doc" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📝</div>
+            <div class="inbox-main"><div class="inbox-doc-name">Municipal Permit Renewal — Greensburg KS</div><div class="inbox-doc-from">Email capture · Auto-routed · FYI only</div></div>
+            <div class="inbox-right"><span class="priority-badge low">Low</span><span class="inbox-date">May 20, 2026</span><div class="inbox-actions"><button class="btn-sm btn-outline" onclick="event.stopPropagation()">Ack</button></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD PANEL -->
+      <div class="panel" id="panel-upload">
+        <div class="upload-header">
+          <h2>Capture Documents</h2>
+          <p>Add documents to the archive via scan, email, directory import, or direct upload</p>
+        </div>
+        <div class="upload-body">
+          <div class="dropzone">
+            <span class="dropzone-icon">☁</span>
+            <div class="dropzone-title">Drag &amp; drop files here</div>
+            <div class="dropzone-sub">or click to browse your computer</div>
+            <div class="dropzone-types">Supports 200+ formats · PDF, DOCX, XLSX, JPG, TIFF, MP4, CAD, and more · Max 500MB per file</div>
+          </div>
+          <div class="section-head" style="margin-bottom:1rem;"><h3>Other Capture Methods</h3></div>
+          <div class="capture-grid">
+            <div class="capture-card"><span class="capture-icon">🖨</span><div class="capture-title">Scanner / MFD</div><div class="capture-desc">Scan paper documents directly into the archive using any WIA or TWAIN-compatible scanner on the network.</div></div>
+            <div class="capture-card"><span class="capture-icon">✉</span><div class="capture-title">Email Archive</div><div class="capture-desc">Capture entire emails or specific attachments. Forward to the intake address or connect a monitored mailbox.</div></div>
+            <div class="capture-card featured"><span class="capture-icon">📂</span><div class="capture-title">Watch Folder (AutoImport)</div><div class="capture-desc">Monitor a network directory. Files dropped there are automatically detected, indexed, and routed based on rules.</div></div>
+            <div class="capture-card"><span class="capture-icon">🔲</span><div class="capture-title">Barcode Processing</div><div class="capture-desc">Documents with barcodes are auto-identified, metadata populated from the database, and routing happens automatically.</div></div>
+          </div>
+          <div class="recent-imports">
+            <h3>Recent Imports</h3>
+            <div class="import-item"><div class="doc-type-icon pdf" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📄</div><div class="import-info"><div class="import-name">BC-Contract-Q1-2026-Amendment.pdf</div><div class="import-meta">AutoImport · Finance folder · 412 KB · 3 pages OCR'd</div></div><span class="import-status done">Indexed</span></div>
+            <div class="import-item"><div class="doc-type-icon doc" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📝</div><div class="import-info"><div class="import-name">Patient-Intake-Martinez.tiff</div><div class="import-meta">Scanner import · Healthcare folder · 2.1 MB</div></div><span class="import-status processing">Processing</span></div>
+            <div class="import-item"><div class="doc-type-icon xls" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📊</div><div class="import-info"><div class="import-name">Arnet-Invoice-4421.pdf</div><div class="import-meta">Email capture · AP inbox · 88 KB</div></div><span class="import-status done">Indexed</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div class="panel" id="panel-admin">
+        <div class="admin-header">
+          <h2>Admin Panel</h2>
+          <p>Manage users, security, audit logs, and system configuration</p>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab(this,'tab-users')">Users &amp; Roles</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'tab-audit')">Audit Log</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'tab-settings')">System Settings</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'tab-integrations')">Integrations</button>
+        </div>
+        <div class="admin-body">
+          <div id="tab-users">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;"><div style="font-size:0.875rem;color:var(--white);">5 users · 3 departments</div><button class="btn-sm btn-gold">+ Invite User</button></div>
+            <table class="users-table">
+              <thead><tr><th>User</th><th>Department</th><th>Role</th><th>Status</th><th>Last Active</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-cell-avatar">IB</div><div><div class="user-cell-name">Ilan Borowski</div><div class="user-cell-email">ilan@company.com</div></div></div></td><td>Management</td><td><span class="role-badge admin">Admin</span></td><td><div class="status-dot-row"><div class="status-dot active"></div>Active</div></td><td style="color:var(--text-muted)">Now</td><td><button class="btn-sm btn-outline">Manage</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-cell-avatar">MT</div><div><div class="user-cell-name">Maria Torres</div><div class="user-cell-email">m.torres@company.com</div></div></div></td><td>Finance</td><td><span class="role-badge user">User</span></td><td><div class="status-dot-row"><div class="status-dot active"></div>Active</div></td><td style="color:var(--text-muted)">2h ago</td><td><button class="btn-sm btn-outline">Manage</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-cell-avatar">JR</div><div><div class="user-cell-name">James Reeves</div><div class="user-cell-email">j.reeves@company.com</div></div></div></td><td>Legal</td><td><span class="role-badge user">User</span></td><td><div class="status-dot-row"><div class="status-dot active"></div>Active</div></td><td style="color:var(--text-muted)">45m ago</td><td><button class="btn-sm btn-outline">Manage</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-cell-avatar">SC</div><div><div class="user-cell-name">Sandra Chen</div><div class="user-cell-email">s.chen@company.com</div></div></div></td><td>Healthcare</td><td><span class="role-badge viewer">Viewer</span></td><td><div class="status-dot-row"><div class="status-dot inactive"></div>Inactive</div></td><td style="color:var(--text-muted)">3 days ago</td><td><button class="btn-sm btn-outline">Manage</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-cell-avatar">AP</div><div><div class="user-cell-name">Alex Patel</div><div class="user-cell-email">a.patel@company.com</div></div></div></td><td>AP / Finance</td><td><span class="role-badge user">User</span></td><td><div class="status-dot-row"><div class="status-dot active"></div>Active</div></td><td style="color:var(--text-muted)">1h ago</td><td><button class="btn-sm btn-outline">Manage</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="tab-audit" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;"><div style="font-size:0.875rem;color:var(--white);">All system activity — last 24 hours</div><button class="btn-sm btn-outline">Export Log</button></div>
+            <div class="audit-entry"><span class="audit-time">09:44 AM</span><span class="audit-badge view">VIEW</span><div class="audit-text"><span class="audit-user">Ilan Borowski</span> viewed document <strong>BC-Contract-Q1-2026-Amendment.pdf</strong></div></div>
+            <div class="audit-entry"><span class="audit-time">09:32 AM</span><span class="audit-badge login">LOGIN</span><div class="audit-text"><span class="audit-user">Ilan Borowski</span> signed in from 192.168.1.4</div></div>
+            <div class="audit-entry"><span class="audit-time">09:14 AM</span><span class="audit-badge edit">IMPORT</span><div class="audit-text"><span class="audit-user">AutoImport</span> filed 3 new documents from Finance folder — OCR completed</div></div>
+            <div class="audit-entry"><span class="audit-time">08:55 AM</span><span class="audit-badge view">VIEW</span><div class="audit-text"><span class="audit-user">Alex Patel</span> searched for <em>"Arnet invoice Q1"</em> — 4 results returned</div></div>
+            <div class="audit-entry"><span class="audit-time">08:40 AM</span><span class="audit-badge export">EXPORT</span><div class="audit-text"><span class="audit-user">Maria Torres</span> exported <strong>Santander-Loan-Agreement.pdf</strong> to local disk</div></div>
+            <div class="audit-entry"><span class="audit-time">08:22 AM</span><span class="audit-badge login">LOGIN</span><div class="audit-text"><span class="audit-user">Maria Torres</span> signed in from 192.168.1.12</div></div>
+            <div class="audit-entry"><span class="audit-time">08:10 AM</span><span class="audit-badge edit">ROUTE</span><div class="audit-text"><span class="audit-user">James Reeves</span> routed <strong>NDA-Acme-Legal.pdf</strong> to Ilan Borowski for signature</div></div>
+            <div class="audit-entry"><span class="audit-time">07:30 AM</span><span class="audit-badge edit">IMPORT</span><div class="audit-text"><span class="audit-user">Scanner (Front Desk)</span> submitted 1 scanned document — awaiting indexing review</div></div>
+          </div>
+          <div id="tab-settings" style="display:none">
+            <div class="settings-grid">
+              <div class="settings-card"><h4>Security</h4><p>Access control and data protection</p><div class="toggle-row"><span class="toggle-label">Document-level security enforcement</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Immutable records (no deletion)</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Full audit logging</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Require MFA for admin access</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Encrypt at-rest storage</span><div class="toggle on"></div></div></div>
+              <div class="settings-card"><h4>AI &amp; Automation</h4><p>AI-powered features and automation rules</p><div class="toggle-row"><span class="toggle-label">AI natural language search</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Auto-OCR on all imports</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Barcode auto-indexing</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">AI Redaction (Beta)</span><div class="toggle off"></div></div><div class="toggle-row"><span class="toggle-label">Auto Document Recognition (Beta)</span><div class="toggle off"></div></div></div>
+              <div class="settings-card"><h4>Capture &amp; Import</h4><p>AutoImport and capture rules</p><div class="toggle-row"><span class="toggle-label">Watch Folder monitoring</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Email capture (monitored inbox)</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Auto-route on barcode match</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Duplicate detection</span><div class="toggle on"></div></div></div>
+              <div class="settings-card"><h4>Notifications</h4><p>Alert and notification preferences</p><div class="toggle-row"><span class="toggle-label">Queue items routed to me</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">High-priority document alerts</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Import failures</span><div class="toggle on"></div></div><div class="toggle-row"><span class="toggle-label">Weekly activity digest</span><div class="toggle off"></div></div></div>
+            </div>
+          </div>
+          <div id="tab-integrations" style="display:none">
+            <div class="settings-grid">
+              <div class="settings-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;"><h4>JSON Web Services API</h4><span style="font-size:0.7rem;padding:2px 8px;border-radius:100px;background:var(--green-dim);color:var(--green);">Active</span></div><p>HTTPS-only REST API for programmatic access. Add files, update metadata, check workflow status from any LOB software.</p><button class="btn-sm btn-outline" style="margin-top:0.5rem;">View API Docs</button></div>
+              <div class="settings-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;"><h4>Application Integration Module</h4><span style="font-size:0.7rem;padding:2px 8px;border-radius:100px;background:var(--green-dim);color:var(--green);">Active</span></div><p>Allows third-party Line-of-Business software to remote-control Imaging101 modules without custom development.</p><button class="btn-sm btn-outline" style="margin-top:0.5rem;">Configure</button></div>
+              <div class="settings-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;"><h4>Microsoft Active Directory</h4><span style="font-size:0.7rem;padding:2px 8px;border-radius:100px;background:var(--amber-dim);color:var(--amber);">Not Configured</span></div><p>Sync users and roles with your existing Active Directory or Azure AD environment.</p><button class="btn-sm btn-gold" style="margin-top:0.5rem;">Connect</button></div>
+              <div class="settings-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;"><h4>Digital Signatures</h4><span style="font-size:0.7rem;padding:2px 8px;border-radius:100px;background:var(--amber-dim);color:var(--amber);">Coming in v26</span></div><p>Built-in document signing without third-party tools. Keep the entire document lifecycle inside the system.</p><button class="btn-sm btn-outline" style="margin-top:0.5rem;">Join Waitlist</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const PANELS=['home','results','viewer','inbox','upload','admin'];
+const NAV_MAP={home:'nav-home',inbox:'nav-inbox',upload:'nav-upload',admin:'nav-admin'};
+const LABELS={
+  home:'<strong>Search &amp; Ask</strong> — AI-powered document retrieval',
+  results:'<strong>Search Results</strong> — AI-powered document retrieval',
+  viewer:'<strong>Document Viewer</strong> — Blue Cross Contract Amendment',
+  inbox:'<strong>Work Queue</strong> — 5 items pending',
+  upload:'<strong>Capture</strong> — Import documents',
+  admin:'<strong>Admin Panel</strong> — System management'
+};
+function showPanel(name){
+  PANELS.forEach(p=>{document.getElementById('panel-'+p).classList.remove('active');});
+  document.getElementById('panel-'+name).classList.add('active');
+  Object.values(NAV_MAP).forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active');});
+  if(NAV_MAP[name])document.getElementById(NAV_MAP[name]).classList.add('active');
+  document.getElementById('topbar-label').innerHTML=LABELS[name]||'';
+}
+function goToApp(){document.getElementById('login').classList.remove('active');document.getElementById('app').classList.add('active');}
+function goToLogin(){document.getElementById('app').classList.remove('active');document.getElementById('login').classList.add('active');}
+function setSearch(t){document.getElementById('main-search').value=t;doSearch();}
+const RESULTS={
+  default:{r:'I found <strong>4 documents</strong> matching your query, sorted by relevance. The top match is a Q1 contract amendment with a 96% relevance score.',d:[{t:'Blue Cross Contract Amendment — Q1 2026',e:'Amendment to Master Services Agreement covering <em>claims processing</em> rates effective April 1, 2026…',tags:['Finance','Blue Cross/BS','PDF'],rel:96},{t:'Blue Cross Master Services Agreement 2024',e:'Original executed <em>MSA</em> governing all service terms, SLAs, and payment schedules…',tags:['Finance','Blue Cross/BS','PDF'],rel:82},{t:'Blue Cross Claims Summary — Q4 2025',e:'Quarterly <em>claims</em> volume report including rate reconciliation and contract compliance audit results…',tags:['Finance','Report','XLSX'],rel:71},{t:'Insurance Contract Template v3',e:'Standard <em>contract</em> template used for all insurance and managed care client agreements…',tags:['Legal','Template','DOCX'],rel:55}]},
+  patient:{r:'Found <strong>6 patient intake forms</strong> from Huntington Medical Group. Showing most recent first. Access restricted to Healthcare department users.',d:[{t:'Patient Intake Form — H. Martinez',e:'New <em>patient intake</em>, Huntington Internal Medical Group, scanned May 21 — pending indexing review…',tags:['Healthcare','Huntington Medical','TIFF'],rel:98},{t:'Patient Intake Form — R. Johnson',e:'<em>Patient intake</em> form filed May 15, OCR complete, routed to Dr. Chen for review…',tags:['Healthcare','Huntington Medical','TIFF'],rel:91},{t:'Patient Intake Form — D. Williams',e:'<em>Intake</em> documentation for new patient, includes insurance authorization and medical history…',tags:['Healthcare','Huntington Medical','PDF'],rel:88},{t:'Patient Intake Batch — May 2026',e:'Batch scan of 14 <em>patient intake</em> forms received May 10–16, all OCR processed and indexed…',tags:['Healthcare','Batch Import','PDF'],rel:72}]},
+  contract:{r:'Found <strong>3 contracts pending signature</strong> this month. Two are high priority — the NDA with Acme Legal has been in your queue for 3 days.',d:[{t:'NDA — Acme Legal Partners LLC',e:'Non-disclosure agreement routed by J. Reeves, <em>awaiting your signature</em> since May 18 — <em>3 days overdue</em>…',tags:['Legal','NDA','⚑ Overdue'],rel:97},{t:'Vendor Services Agreement — TechSupply Inc',e:'Annual vendor renewal, <em>pending signature</em> from both parties, sent via email May 16…',tags:['Procurement','PDF'],rel:84},{t:'Lease Amendment — Office Space Unit 4B',e:'Lease amendment requiring countersignature, <em>pending</em> notarization since March 2026…',tags:['Facilities','Legal','PDF'],rel:68}]},
+  compliance:{r:'Found <strong>5 documents flagged for compliance review</strong>. 2 are overdue. The Arnet pharmaceutical invoice requires immediate AP action.',d:[{t:'Vendor Invoice — Arnet Pharmaceutical #4421',e:'AP invoice flagged for <em>compliance review</em> — 30-day payment terms, currently 3 days <em>overdue</em>…',tags:['Pharma','AP','⚑ Flag'],rel:95},{t:'Drug Safety Report — Arnet Q1 2026',e:'Regulatory filing under FDA 21 CFR Part 11 requiring <em>compliance</em> sign-off before Q2 deadline…',tags:['Pharma','Regulatory','PDF'],rel:86},{t:'HIPAA Audit Trail — March 2026',e:'Monthly <em>compliance</em> report documenting all PHI access events, flagged for annual review…',tags:['Healthcare','HIPAA','PDF'],rel:79},{t:'Financial Controls Policy v7',e:'Internal policy due for <em>compliance review</em> per SOX requirements, last reviewed 2024…',tags:['Finance','Policy','DOCX'],rel:64}]}
+};
+function doSearch(){
+  const q=(document.getElementById('main-search').value||document.getElementById('results-input').value).trim();
+  if(!q)return;
+  document.getElementById('results-input').value=q;
+  showPanel('results');
+  document.getElementById('ai-results-content').style.opacity='0';
+  document.getElementById('ai-loading').style.display='flex';
+  let tpl=RESULTS.default;
+  const ql=q.toLowerCase();
+  if(ql.includes('patient')||ql.includes('intake')||ql.includes('huntington'))tpl=RESULTS.patient;
+  else if(ql.includes('contract')||ql.includes('pending')||ql.includes('signature'))tpl=RESULTS.contract;
+  else if(ql.includes('compliance')||ql.includes('flag'))tpl=RESULTS.compliance;
+  setTimeout(()=>{
+    document.getElementById('ai-loading').style.display='none';
+    document.getElementById('ai-response-text').innerHTML=tpl.r;
+    const list=document.getElementById('results-list');
+    list.innerHTML='';
+    tpl.d.forEach(r=>{
+      const d=document.createElement('div');d.className='result-item';d.onclick=()=>showPanel('viewer');
+      d.innerHTML=`<div class="result-relevance"><div class="relevance-pct">${r.rel}%</div><div class="relevance-bar"><div class="relevance-fill" style="width:${r.rel}%"></div></div></div><div class="result-main"><div class="result-title">${r.t}</div><div class="result-excerpt">${r.e}</div><div class="result-meta">${r.tags.map(t=>`<span class="result-tag">· ${t}</span>`).join('')}</div></div><div class="result-actions"><button class="btn-sm btn-outline" onclick="event.stopPropagation()">Preview</button><button class="btn-sm btn-gold" onclick="event.stopPropagation();showPanel('viewer')">Open</button></div>`;
+      list.appendChild(d);
+    });
+    document.getElementById('ai-results-content').style.opacity='1';
+    document.getElementById('ai-results-content').style.transition='opacity 0.3s ease';
+  },1100);
+}
+function switchAdminTab(btn,tabId){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  ['tab-users','tab-audit','tab-settings','tab-integrations'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=id===tabId?'block':'none';});
+}
+</script>
+</body>
+</html>
